@@ -6,6 +6,29 @@ import {
   YandexFleetVehicleData,
 } from './yandex-fleet-vehicle.type';
 
+/** Заглушка Яндекса для пешего курьера: в карточке авто стоит Hyundai Solaris 1980. */
+export function isYandexFootPlaceholder(
+  brand?: string | null,
+  model?: string | null,
+  year?: number | string | null,
+): boolean {
+  if (!brand || !model || year == null || year === '') return false;
+
+  return (
+    brand.trim().toLowerCase() === 'hyundai' &&
+    model.trim().toLowerCase() === 'solaris' &&
+    Number(year) === 1980
+  );
+}
+
+/** Пеший курьер: машины нет либо в ней заглушка Hyundai Solaris 1980. */
+export function isFootCourierVehicle(car: YandexFleetVehicleData | undefined): boolean {
+  if (!car) return true;
+
+  const spec = car.vehicle_specifications;
+  return isYandexFootPlaceholder(spec?.brand, spec?.model, spec?.year);
+}
+
 export const mapYandexColorToBitrix = (color?: VehicleColor): number | undefined => {
   if (!color) return undefined;
 
@@ -58,21 +81,21 @@ export const mapFuelType = (type?: FuelType) => {
 export const mapCarOwnership = (
   car: YandexFleetVehicleData | undefined,
 ): (typeof BITRIX_DICT.CAR_OWNER)[keyof typeof BITRIX_DICT.CAR_OWNER] => {
-  if (!car || !car.vehicle_specifications.vin) return BITRIX_DICT.CAR_OWNER.OTHER;
+  if (!car || isFootCourierVehicle(car)) return BITRIX_DICT.CAR_OWNER.OTHER;
 
   return car.park_profile.is_park_property ? BITRIX_DICT.CAR_OWNER.PARK : BITRIX_DICT.CAR_OWNER.OWN;
 };
 
 export const mapVehicleType = (car: YandexFleetVehicleData | undefined): number => {
-  if (!car || !car.vehicle_specifications.vin) return BITRIX_DICT.VEHICLE_TYPE.NONE;
-  if (car.cargo) return BITRIX_DICT.VEHICLE_TYPE.TRUCK;
+  if (isFootCourierVehicle(car)) return BITRIX_DICT.VEHICLE_TYPE.NONE;
+  if (car?.cargo) return BITRIX_DICT.VEHICLE_TYPE.TRUCK;
 
   return BITRIX_DICT.VEHICLE_TYPE.CAR;
 };
 
 export const mapVehicleTypeName = (car: YandexFleetVehicleData | undefined): string => {
-  if (!car || !car.vehicle_specifications.vin) return 'Пеший';
-  if (car.cargo) return 'Грузовое авто';
+  if (isFootCourierVehicle(car)) return 'Пеший';
+  if (car?.cargo) return 'Грузовое авто';
 
   return 'Авто';
 };

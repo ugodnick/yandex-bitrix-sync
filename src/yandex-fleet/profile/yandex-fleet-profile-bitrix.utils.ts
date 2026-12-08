@@ -1,6 +1,7 @@
 import { BITRIX_DICT } from '../../bitrix/bitrix.type';
 import { CountryCode, EmploymentType } from '../common/yandex-fleet-common.type';
 import { YandexFleetParkEntity, YandexFleetParkType } from '../park/yandex-fleet-park.entity';
+import { isFootCourierVehicle } from '../vehicle/yandex-fleet-vehicle-bitrix.utils';
 import { YandexFleetVehicleData } from '../vehicle/yandex-fleet-vehicle.type';
 
 export const mapDlCountryToBitrix = (country?: string | CountryCode): number | undefined => {
@@ -38,8 +39,8 @@ export const mapVacancy = (
   car: YandexFleetVehicleData | undefined,
 ): (typeof BITRIX_DICT.VACANCY)[keyof typeof BITRIX_DICT.VACANCY] => {
   if (park.type === YandexFleetParkType.Taxi) return BITRIX_DICT.VACANCY.TAXI;
-  if (!car || !car.vehicle_specifications.vin) return BITRIX_DICT.VACANCY.FOOT_BIKE;
-  if (car.cargo) return BITRIX_DICT.VACANCY.CARGO;
+  if (isFootCourierVehicle(car)) return BITRIX_DICT.VACANCY.FOOT_BIKE;
+  if (car?.cargo) return BITRIX_DICT.VACANCY.CARGO;
 
   return BITRIX_DICT.VACANCY.AUTO_COURIER;
 };
@@ -49,9 +50,8 @@ export const mapContractorType = (
   car: YandexFleetVehicleData | undefined,
 ): (typeof BITRIX_DICT.CONTRACTOR_TYPE)[keyof typeof BITRIX_DICT.CONTRACTOR_TYPE] => {
   if (park.type === YandexFleetParkType.Taxi) return BITRIX_DICT.CONTRACTOR_TYPE.TAXI_DRIVER;
-  if (!car || !car.vehicle_specifications.vin)
-    return BITRIX_DICT.CONTRACTOR_TYPE.BICYCLE_FOOT_COURIER;
-  if (car.cargo) return BITRIX_DICT.CONTRACTOR_TYPE.CARGO_DRIVER;
+  if (isFootCourierVehicle(car)) return BITRIX_DICT.CONTRACTOR_TYPE.BICYCLE_FOOT_COURIER;
+  if (car?.cargo) return BITRIX_DICT.CONTRACTOR_TYPE.CARGO_DRIVER;
 
   return BITRIX_DICT.CONTRACTOR_TYPE.AUTO_COURIER;
 };

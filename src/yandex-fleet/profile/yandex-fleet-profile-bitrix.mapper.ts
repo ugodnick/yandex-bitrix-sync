@@ -46,6 +46,18 @@ export class YandexFleetProfileBitrixMapper {
     private readonly mailService: YandexMailService,
   ) {}
 
+  buildCourierClassification(
+    park: YandexFleetParkEntity,
+    driverCar: YandexFleetVehicleData | undefined,
+  ): Partial<BitrixDealFields> {
+    return {
+      [BITRIX_FIELDS.VACANCY]: mapVacancy(park, driverCar),
+      [BITRIX_FIELDS.CONTRACTOR_TYPE]: mapContractorType(park, driverCar),
+      [BITRIX_FIELDS.VEHICLE_TYPE]: mapVehicleType(driverCar),
+      [BITRIX_FIELDS.CAR_OWNER]: mapCarOwnership(driverCar),
+    };
+  }
+
   buildContactPayload(driverProfile: YandexFleetDriverProfile) {
     const person = driverProfile.person;
     const dl = person.driver_license;
