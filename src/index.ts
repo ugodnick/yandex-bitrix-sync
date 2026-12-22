@@ -169,7 +169,6 @@ function initServices(database: DataSource): void {
         yandexFleetOrderRepository,
         yandexFleetsyncStateRepository,
         container.get(YandexMailService),
-        bitrixDealRepository,
       ),
   );
   container.add(
@@ -328,18 +327,6 @@ function scheduleSupplyHoursSync() {
   );
 }
 
-function scheduleFootCourierRecalc() {
-  const queue = new Queue('scheduleFootCourierRecalc');
-
-  queue.enqueue('once', async () => {
-    const profileService = container.get(YandexFleetProfileService);
-    const parks = await getActiveParks();
-    for (const park of parks) {
-      await profileService.recalculateFootCouriers(park);
-    }
-  });
-}
-
 function scheduleYandexMailSync() {
   const queue = new Queue('scheduleYandexMailSync');
 
@@ -477,7 +464,6 @@ async function bootstrap() {
   scheduleGoogleSheetExport();
   scheduleSupplyHoursSync();
   scheduleYandexMailSync();
-  scheduleFootCourierRecalc();
 
   if (config.uisAccessToken) {
     container

@@ -17,7 +17,6 @@ export enum YandexFleetSyncType {
   ProfilesExisting = 'profiles_existing',
   Transactions = 'transactions',
   Mail = 'mail',
-  FootCourierRecalc = 'foot_courier_recalc',
 }
 
 export enum YandexFleetSyncStatus {

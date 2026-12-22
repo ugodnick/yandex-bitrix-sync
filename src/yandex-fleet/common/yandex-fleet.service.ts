@@ -69,7 +69,7 @@ export class YandexFleetService {
       query: { park: parkQuery },
       fields: {
         account: ['id', 'type', 'balance', 'balance_limit', 'currency', 'last_transaction_date'],
-        car: ['id', 'brand', 'model', 'year'],
+        car: ['id'],
         driver_profile: ['id', 'phones', 'work_status', 'hire_date', 'created_date'],
         park: [],
       },
